@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mini-projects · 小项目合集</title>
+<style>
+  :root{--paper:#ECEAE4;--ink:#26251F;--muted:#6E6A5E;--orange:#FF5A1F;--line:rgba(38,37,31,.14)}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;display:flex;justify-content:center;padding:56px 20px}
+  main{width:min(760px,100%)}
+  h1{margin:0;font-size:26px;letter-spacing:.06em}
+  .sub{margin:10px 0 34px;color:var(--muted);font-size:14px}
+  .card{display:block;text-decoration:none;color:inherit;background:#F7F5F0;border:1px solid var(--line);border-radius:14px;padding:24px 26px;transition:transform .18s ease,box-shadow .18s ease}
+  .card:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(38,37,31,.10)}
+  .tag{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:var(--orange);text-transform:uppercase}
+  h2{margin:12px 0 8px;font-size:19px}
+  .card p{margin:0 0 16px;font-size:13.5px;line-height:1.75;color:#4B483F}
+  .go{font-size:13px;font-weight:700;color:var(--orange)}
+  footer{margin-top:34px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>mini-projects</h1>
+  <p class="sub">乱七八糟的小项目合集，全部公开可看。</p>
+  <a class="card" href="./polaroid/NOVA_P-116_polaroid.html">
+    <div class="tag">WebGL2 · 单文件 · 零依赖</div>
+    <h2>NOVA P-116 拍立得相机</h2>
+    <p>原生 WebGL2 + 手写 GLSL ES 3.00 的可交互 3D 拍立得：逐像素 PBR 材质、SDF 点阵屏、10 类程序化相纸画面、取景器模式和 Web Audio 合成音效。拖拽旋转，点击橙色快门拍照。</p>
+    <span class="go">打开 →</span>
+  </a>
+  <footer>后加的小项目继续往这个仓库里塞。</footer>
+</main>
+</body>
+</html>
