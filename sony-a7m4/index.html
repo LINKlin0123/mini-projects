@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SONY α7 IV · ILCE-7M4 · 原生 WebGL2 交互模拟</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="SONY α7 IV 可交互 3D 微单相机"></canvas>
+
+<div id="brand" class="hud">
+  <div class="mark"><h1>SONY <i>α</i>7 IV</h1><span class="tag">ILCE-7M4</span></div>
+  <div class="sub">FULL-FRAME MIRRORLESS · 33MP · E-MOUNT</div>
+  <div class="cn">原生 WebGL2 + 手写 GLSL ES 3.00 · 多文件工程 · 零外部资源</div>
+</div>
+
+<div id="status" class="hud">
+  <div class="row">
+    <span class="chip">模式 <b id="st-mode">P</b></span>
+    <span class="chip"><b id="st-shutter">1/125</b> 秒</span>
+    <span class="chip"><b id="st-ap">F4</b></span>
+    <span class="chip"><b id="st-iso">ISO 100</b></span>
+  </div>
+  <div class="row">
+    <span class="chip" id="st-ev">EV ±0.0</span>
+    <span class="chip">剩余 <b id="st-remain">1248</b></span>
+    <span class="chip" id="st-batt">电量 86%</span>
+    <span class="chip" id="st-lens">28-70</span>
+  </div>
+</div>
+
+<div id="hint" class="hud">
+  <div><span class="dot"></span><b>拖拽</b> 旋转 · <b>滚轮</b> 缩放 · <b>R</b> 复位 · <b>1–4</b> 切换正 / 侧 / 背 / 顶视</div>
+  <div><span class="dot"></span>点击机身：快门 / 模式盘 / EV 盘 / 双拨轮 / 电源 / C1 / C2 / MENU / Fn / 回放 / 删除 / 摇杆</div>
+  <div><span class="dot"></span>点击后屏或按 <b>S</b> 放大屏幕：触屏选对焦点、索尼菜单可点，<b>V</b> 取景器</div>
+  <div><span class="dot"></span><b>Space</b> 快门 · <b>M</b> 模式 · <b>[ ]</b> 光圈 · <b>, .</b> 快门 · <b>- =</b> ISO · <b>← →</b> EV · <b>N</b> 切场景</div>
+</div>
+
+<div id="bar">
+  <button class="primary" data-act="fire">快门<kbd>Space</kbd></button>
+  <button data-act="mode">模式 <b id="bMode">P</b><kbd>M</kbd></button>
+  <button data-act="apdown">光圈 −<kbd>[</kbd></button>
+  <button data-act="apup">光圈 +<kbd>]</kbd></button>
+  <button data-act="shdown">快门 −<kbd>,</kbd></button>
+  <button data-act="shup">快门 +<kbd>.</kbd></button>
+  <button data-act="isodown">ISO −<kbd>-</kbd></button>
+  <button data-act="isoup">ISO +<kbd>=</kbd></button>
+  <button data-act="evdown">EV −<kbd>←</kbd></button>
+  <button data-act="evup">EV +<kbd>→</kbd></button>
+  <button data-act="menu">菜单<kbd>Enter</kbd></button>
+  <button data-act="fn">Fn<kbd>F</kbd></button>
+  <button data-act="play">回放<kbd>B</kbd></button>
+  <button data-act="vf">取景器<kbd>V</kbd></button>
+  <button data-act="screen">屏幕放大<kbd>S</kbd></button>
+  <button data-act="lens">拆/装镜头<kbd>L</kbd></button>
+  <button data-act="focus">对焦<kbd>C</kbd></button>
+  <button data-act="scene">场景<kbd>N</kbd></button>
+  <button data-act="power">电源<kbd>P</kbd></button>
+  <button data-act="door">卡槽门<kbd>D</kbd></button>
+  <button data-act="sound">声音<kbd>K</kbd></button>
+  <button data-act="reset">复位视角<kbd>R</kbd></button>
+</div>
+
+<div id="big">
+  <div class="stage">
+    <canvas id="bigCanvas" width="880" height="586"></canvas>
+  </div>
+  <div id="bigHint">后屏放大 · 点对焦点 / 菜单项 / 回放键 · <b>S</b> 或 <b>Esc</b> 收起</div>
+</div>
+
+<div id="evf">
+  <div class="evf-top"><span class="tag">VIEWFINDER · EVF</span><span id="evfInfo">EVF 0.78× · 368 万点 OLED</span></div>
+  <div class="stage"><canvas id="evfCanvas" width="880" height="586"></canvas></div>
+  <div class="evf-bottom"><b>Space</b> / 点击画面 快门 · <b>← →</b> EV 补偿 · <b>V</b> / <b>Esc</b> 退出取景器</div>
+</div>
+
+<div id="lensPick">
+  <div class="lp-title">机身已拆下镜头 · 选择要安装的 E 卡口镜头</div>
+  <div class="lp-row">
+    <button data-lens="0">FE 28-70mm F3.5-5.6 OSS<small>套机变焦 · 默认</small></button>
+    <button data-lens="1">FE 50mm F1.8<small>大光圈定焦</small></button>
+    <button data-lens="2">FE 24-70mm F2.8 GM II<small>G 大师变焦</small></button>
+  </div>
+</div>
+
+<div id="toast" class="hud"></div>
+<div id="flash"></div>
+<div id="err"></div>
+<div id="nogl"><div><b>无法初始化 WebGL2</b><br>请使用最新版 Chrome / Edge / Firefox 打开，并确认已启用硬件加速。</div></div>
+
+<script src="js/core.js"></script>
+<script src="js/shaders.js"></script>
+<script src="js/model.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
