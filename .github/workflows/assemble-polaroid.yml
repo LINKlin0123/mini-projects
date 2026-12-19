@@ -1,0 +1,27 @@
+name: assemble-polaroid
+
+on:
+  push:
+    paths:
+      - 'polaroid/_parts/READY'
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild single-file HTML
+        run: |
+          cat polaroid/_parts/nova.b64.part0 polaroid/_parts/nova.b64.part1 polaroid/_parts/nova.b64.part2 | base64 -d | gunzip > polaroid/NOVA_P-116_polaroid.html
+          echo "652eda840149d9aaa1288e6deb2f0c6504c5a814e7fd303c672351de9cfc3d80  polaroid/NOVA_P-116_polaroid.html" | sha256sum -c -
+          rm -rf polaroid/_parts
+      - name: Commit result
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: add NOVA P-116 polaroid camera"
+          git push
